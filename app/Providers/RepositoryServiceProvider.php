@@ -3,9 +3,13 @@
 namespace App\Providers;
 
 use App\Repositories\Config\LegalDocumentRepository;
+use App\Repositories\Contracts\CompanyContractRepositoryInterface;
+use App\Repositories\Contracts\ContractApplicationRepositoryInterface;
 use App\Repositories\Contracts\ContractRepositoryInterface;
 use App\Repositories\Contracts\LegalDocumentRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\Eloquent\CompanyContractRepository;
+use App\Repositories\Eloquent\ContractApplicationRepository;
 use App\Repositories\Eloquent\ContractRepository;
 use App\Repositories\Eloquent\UserRepository;
 use Illuminate\Support\ServiceProvider;
@@ -27,5 +31,7 @@ class RepositoryServiceProvider extends ServiceProvider
         UserRepositoryInterface::class => UserRepository::class,
         LegalDocumentRepositoryInterface::class => LegalDocumentRepository::class,
         ContractRepositoryInterface::class => ContractRepository::class,
+        ContractApplicationRepositoryInterface::class => ContractApplicationRepository::class,
+        CompanyContractRepositoryInterface::class => CompanyContractRepository::class,
     ];
 }

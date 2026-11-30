@@ -50,7 +50,7 @@ export default function Services() {
                         key={service.title}
                         className="group rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
                     >
-                        <span className="flex size-11 items-center justify-center rounded-lg bg-seaglass/25 text-primary">
+                        <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                             <service.icon className="size-5" />
                         </span>
 

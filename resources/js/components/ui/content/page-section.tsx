@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-type Tone = 'default' | 'muted' | 'sand';
+type Tone = 'default' | 'muted' | 'brand';
 
 type Props = {
     id?: string;
@@ -15,7 +15,7 @@ type Props = {
 const TONES: Record<Tone, string> = {
     default: 'bg-background',
     muted: 'bg-muted/50',
-    sand: 'bg-sand/15',
+    brand: 'bg-brand-accent/10',
 };
 
 export default function PageSection({

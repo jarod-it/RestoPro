@@ -9,8 +9,12 @@ use App\Models\User;
  */
 class ClientAccountService
 {
+    public function __construct(
+        private readonly ContractApplicationService $applications,
+    ) {}
+
     /**
-     * @return array{account: array{id: string, name: string, email: string, email_verified: bool, two_factor_enabled: bool, member_since: string|null}}
+     * @return array<string, mixed>
      */
     public function overviewProps(User $user): array
     {
@@ -19,10 +23,15 @@ class ClientAccountService
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'account_type' => $user->account_type->value,
+                'account_type_label' => $user->account_type->label(),
                 'email_verified' => $user->email_verified_at !== null,
                 'two_factor_enabled' => $user->two_factor_confirmed_at !== null,
                 'member_since' => $user->created_at?->toDateString(),
             ],
+            'applications' => $user->isWorker()
+                ? $this->applications->listForWorker($user)
+                : [],
         ];
     }
 }

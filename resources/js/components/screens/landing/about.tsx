@@ -27,7 +27,7 @@ export default function About() {
                 {PILLARS.map((pillar) => (
                     <div
                         key={pillar.title}
-                        className="border-t-2 border-sand pt-5"
+                        className="border-t-2 border-brand-accent pt-5"
                     >
                         <h3 className="text-base font-semibold tracking-tight">
                             {pillar.title}

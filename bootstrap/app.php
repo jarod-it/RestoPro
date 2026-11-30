@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsCompany;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -18,10 +19,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        $middleware->alias([
+            'company' => EnsureUserIsCompany::class,
+        ]);
+
         $middleware->redirectGuestsTo(
-            fn (Request $request): string => $request->is('admin', 'admin/*')
-                ? route('admin.login')
-                : route('login'),
+            fn (Request $request): string => match (true) {
+                $request->is('admin', 'admin/*') => route('admin.login'),
+                $request->is('entreprise', 'entreprise/*') => route('login.company'),
+                default => route('login.worker'),
+            },
         );
 
         $middleware->web(append: [

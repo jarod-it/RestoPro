@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -88,5 +89,20 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    public function test_the_login_choice_screen_offers_both_spaces(): void
+    {
+        $response = $this->get(route('login.choice'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (AssertableInertia $page) => $page->component('auth/choice'));
+    }
+
+    public function test_the_choice_screen_is_not_shown_to_a_signed_in_user(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('login.choice'))
+            ->assertRedirect();
     }
 }

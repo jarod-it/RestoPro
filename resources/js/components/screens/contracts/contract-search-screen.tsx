@@ -16,6 +16,8 @@ type Props = {
     filters: ContractSearchFilters;
     cities: string[];
     types: ContractTypeOption[];
+    canApply: boolean;
+    appliedContractIds: string[];
 };
 
 export default function ContractSearchScreen({
@@ -23,6 +25,8 @@ export default function ContractSearchScreen({
     filters,
     cities,
     types,
+    canApply,
+    appliedContractIds,
 }: Props) {
     const criteria = useContractSearch(filters);
 
@@ -77,7 +81,14 @@ export default function ContractSearchScreen({
                     ) : (
                         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                             {offers.data.map((offer) => (
-                                <ContractCard key={offer.id} offer={offer} />
+                                <ContractCard
+                                    key={offer.id}
+                                    offer={offer}
+                                    canApply={canApply}
+                                    hasApplied={appliedContractIds.includes(
+                                        offer.id,
+                                    )}
+                                />
                             ))}
                         </div>
                     )}

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ContractType;
 use App\Models\Contract;
+use App\Models\User;
 use App\Repositories\Contracts\ContractRepositoryInterface;
 use App\Support\ContractFilters;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -18,12 +19,13 @@ class ContractSearchService
 
     public function __construct(
         private readonly ContractRepositoryInterface $contracts,
+        private readonly ContractApplicationService $applications,
     ) {}
 
     /**
      * @return array<string, mixed>
      */
-    public function searchProps(ContractFilters $filters): array
+    public function searchProps(ContractFilters $filters, ?User $viewer): array
     {
         $offers = $this->contracts->paginateMatching($filters, self::PER_PAGE);
 
@@ -32,6 +34,10 @@ class ContractSearchService
             'filters' => $filters->toArray(),
             'cities' => $this->contracts->availableCities(),
             'types' => ContractType::options(),
+            'canApply' => $viewer === null || $viewer->isWorker(),
+            'appliedContractIds' => $viewer === null
+                ? []
+                : $this->applications->appliedContractIds($viewer),
         ];
     }
 
@@ -71,7 +77,7 @@ class ContractSearchService
             'weekly_hours' => $offer->weekly_hours,
             'starts_on' => $offer->starts_on->toDateString(),
             'ends_on' => $offer->ends_on?->toDateString(),
-            'image_url' => "https://picsum.photos/seed/{$offer->image_seed}/640/420",
+            'image_url' => $offer->imageUrl(),
         ];
     }
 }

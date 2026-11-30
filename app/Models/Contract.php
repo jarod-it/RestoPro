@@ -9,12 +9,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A job offer published by a restaurant.
  *
  * @property string $id
+ * @property string|null $company_id
  * @property string $title
  * @property string $restaurant_name
  * @property string $city
@@ -25,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $starts_on
  * @property Carbon|null $ends_on
  * @property string $image_seed
+ * @property string|null $image_path
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -52,6 +57,33 @@ class Contract extends Model
     }
 
     /**
+     * Cover picture of the offer: the uploaded file when there is one, a
+     * stable placeholder otherwise.
+     */
+    public function imageUrl(): string
+    {
+        return $this->image_path !== null
+            ? Storage::disk('public')->url($this->image_path)
+            : "https://picsum.photos/seed/{$this->image_seed}/640/420";
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'company_id');
+    }
+
+    /**
+     * @return HasMany<ContractApplication, $this>
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(ContractApplication::class);
+    }
+
+    /**
      * @param  Builder<Contract>  $query
      * @return Builder<Contract>
      */
@@ -59,5 +91,15 @@ class Contract extends Model
     protected function published(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    /**
+     * @param  Builder<Contract>  $query
+     * @return Builder<Contract>
+     */
+    #[Scope]
+    protected function ownedBy(Builder $query, User $company): Builder
+    {
+        return $query->where('company_id', $company->id);
     }
 }

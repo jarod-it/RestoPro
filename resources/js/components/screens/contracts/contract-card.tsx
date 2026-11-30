@@ -1,4 +1,5 @@
 import { CalendarRange, Clock, MapPin } from 'lucide-react';
+import ContractApplyButton from '@/components/screens/contracts/contract-apply-button';
 import { Badge } from '@/components/ui/badge';
 import { formatHourlyRate } from '@/lib/format';
 import type { ContractOffer } from '@/types';
@@ -21,7 +22,13 @@ function formatPeriod(offer: ContractOffer): string {
     return `${formatDate(offer.starts_on)} au ${formatDate(offer.ends_on)}`;
 }
 
-export default function ContractCard({ offer }: { offer: ContractOffer }) {
+type Props = {
+    offer: ContractOffer;
+    canApply: boolean;
+    hasApplied: boolean;
+};
+
+export default function ContractCard({ offer, canApply, hasApplied }: Props) {
     return (
         <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md">
             <img
@@ -74,6 +81,15 @@ export default function ContractCard({ offer }: { offer: ContractOffer }) {
                         par heure
                     </span>
                 </p>
+
+                {canApply && (
+                    <div className="mt-4">
+                        <ContractApplyButton
+                            contractId={offer.id}
+                            hasApplied={hasApplied}
+                        />
+                    </div>
+                )}
             </div>
         </article>
     );

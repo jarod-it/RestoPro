@@ -8,15 +8,17 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import type { AccountTypeOption } from '@/types';
 
 type Props = {
     passwordRules: string;
+    accountTypes: AccountTypeOption[];
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, accountTypes }: Props) {
     return (
         <>
-            <Head title="Register" />
+            <Head title="Inscription" />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -26,6 +28,43 @@ export default function Register({ passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
+                            <fieldset className="grid gap-2">
+                                <legend className="mb-2 text-sm font-medium">
+                                    Je m inscris en tant que
+                                </legend>
+
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                    {accountTypes.map((type, position) => (
+                                        <label
+                                            key={type.value}
+                                            htmlFor={`account-type-${type.value}`}
+                                            className="flex cursor-pointer flex-col rounded-lg border border-input p-3 transition-colors has-checked:border-primary has-checked:bg-primary/5"
+                                        >
+                                            <span className="flex items-center gap-2">
+                                                <input
+                                                    id={`account-type-${type.value}`}
+                                                    type="radio"
+                                                    name="account_type"
+                                                    value={type.value}
+                                                    defaultChecked={
+                                                        position === 0
+                                                    }
+                                                    className="accent-primary"
+                                                />
+                                                <span className="text-sm font-medium">
+                                                    {type.label}
+                                                </span>
+                                            </span>
+                                            <span className="mt-1 text-xs text-muted-foreground">
+                                                {type.description}
+                                            </span>
+                                        </label>
+                                    ))}
+                                </div>
+
+                                <InputError message={errors.account_type} />
+                            </fieldset>
+
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
                                 <Input

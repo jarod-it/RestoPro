@@ -10,10 +10,11 @@ import SettingsLayout from '@/layouts/settings/layout';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => (title ? `${appName} | ${title}` : appName),
     layout: (name) => {
         switch (true) {
             case name === 'index':
+            case name === 'auth/choice':
             case name.startsWith('legal/'):
             case name.startsWith('contracts/'):
                 return PublicLayout;

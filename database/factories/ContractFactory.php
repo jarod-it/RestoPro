@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\ContractType;
 use App\Models\Contract;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -41,6 +42,7 @@ class ContractFactory extends Factory
         $type = fake()->randomElement(ContractType::cases());
 
         return [
+            'company_id' => null,
             'title' => fake()->randomElement($this->roles),
             'restaurant_name' => fake()->randomElement($this->houses),
             'city' => fake()->randomElement([
@@ -59,6 +61,17 @@ class ContractFactory extends Factory
             'image_seed' => fake()->unique()->bothify('resto-####-??????'),
             'published_at' => fake()->dateTimeBetween('-2 months', 'now'),
         ];
+    }
+
+    /**
+     * Attach the offer to the company that published it.
+     */
+    public function publishedBy(User $company): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'company_id' => $company->id,
+            'restaurant_name' => $company->name,
+        ]);
     }
 
     /**

@@ -13,9 +13,28 @@ class ContractSearchTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_are_redirected_to_the_login_page(): void
+    public function test_guests_can_browse_the_offers(): void
     {
-        $this->get(route('contracts.index'))->assertRedirect(route('login'));
+        Contract::factory()->count(2)->create();
+
+        $response = $this->get(route('contracts.index'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('offers.data', 2)
+            ->where('canApply', true)
+            ->where('appliedContractIds', []),
+        );
+    }
+
+    public function test_a_company_account_cannot_apply(): void
+    {
+        Contract::factory()->create();
+
+        $response = $this->actingAs(User::factory()->company()->create())
+            ->get(route('contracts.index'));
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page->where('canApply', false));
     }
 
     public function test_an_authenticated_user_sees_the_published_offers(): void

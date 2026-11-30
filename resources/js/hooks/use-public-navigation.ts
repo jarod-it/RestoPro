@@ -1,6 +1,8 @@
-import { dashboard, home, login, register } from '@/routes';
+import { dashboard, home, register } from '@/routes';
 import { index as contractsIndex } from '@/routes/contracts';
+import { index as companyOffers } from '@/routes/company/offers';
 import { dataUsage, privacy } from '@/routes/legal';
+import { choice } from '@/routes/login';
 import { useAuthUser } from '@/hooks/use-auth';
 import type { LandingSection, PublicNavItem } from '@/types';
 
@@ -18,8 +20,8 @@ type PublicNavigation = {
 };
 
 /**
- * Single source of truth for the public chrome navigation. The contract search
- * entry and the account buttons depend on whether a visitor is signed in.
+ * Single source of truth for the public chrome. A guest gets a single
+ * Connexion button that opens the screen where the two spaces are offered.
  */
 export function usePublicNavigation(): PublicNavigation {
     const user = useAuthUser();
@@ -30,14 +32,18 @@ export function usePublicNavigation(): PublicNavigation {
         href: `${home.url()}#${section.id}`,
     }));
 
-    if (isAuthenticated) {
+    if (user?.account_type === 'worker') {
         mainNav.push({ label: 'Contrats', href: contractsIndex() });
+    }
+
+    if (user?.account_type === 'company') {
+        mainNav.push({ label: 'Mes offres', href: companyOffers() });
     }
 
     const accountNav: PublicNavItem[] = isAuthenticated
         ? [{ label: 'Espace client', href: dashboard() }]
         : [
-              { label: 'Connexion', href: login() },
+              { label: 'Connexion', href: choice() },
               { label: 'Inscription', href: register() },
           ];
 

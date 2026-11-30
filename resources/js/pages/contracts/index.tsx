@@ -11,6 +11,8 @@ type Props = {
     filters: ContractSearchFilters;
     cities: string[];
     types: ContractTypeOption[];
+    canApply: boolean;
+    appliedContractIds: string[];
 };
 
 export default function ContractsIndex(props: Props) {

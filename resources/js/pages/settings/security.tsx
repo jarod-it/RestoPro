@@ -24,7 +24,7 @@ export default function Security(props: Props) {
 
     return (
         <>
-            <Head title="Security settings" />
+            <Head title="Sécurité" />
 
             <h1 className="sr-only">Security settings</h1>
 

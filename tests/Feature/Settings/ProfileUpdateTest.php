@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Enums\AccountType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -138,5 +139,18 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('profile.edit'));
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_a_worker_cannot_promote_itself_to_a_company_through_the_profile_form(): void
+    {
+        $user = User::factory()->worker()->create();
+
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => 'Jarod',
+            'email' => $user->email,
+            'account_type' => AccountType::Company->value,
+        ]);
+
+        $this->assertSame(AccountType::Worker, $user->refresh()->account_type);
     }
 }

@@ -4,12 +4,16 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Enums\AccountType;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -30,6 +34,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
     }
@@ -44,11 +49,41 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
+     * Check the credentials first, then make sure the account matches the
+     * login screen that was used. The type is only revealed once the password
+     * is already correct, so this tells nothing to someone guessing.
+     */
+    private function configureAuthentication(): void
+    {
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $user = User::where('email', Str::lower($request->string('email')->toString()))->first();
+
+            if ($user === null || ! Hash::check($request->string('password')->toString(), $user->password)) {
+                return null;
+            }
+
+            $expected = AccountType::tryFrom($request->string('account_type')->toString());
+
+            if ($expected !== null && $user->account_type !== $expected) {
+                throw ValidationException::withMessages([
+                    'email' => $user->account_type === AccountType::Company
+                        ? 'Ce compte est un compte entreprise. Utilisez la connexion entreprise.'
+                        : 'Ce compte est un compte travailleur. Utilisez la connexion travailleur.',
+                ]);
+            }
+
+            return $user;
+        });
+    }
+
+    /**
      * Configure Fortify views.
      */
     private function configureViews(): void
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
+            'accountType' => AccountType::Worker->value,
+            'accountTypeLabel' => AccountType::Worker->label(),
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
         ]));
@@ -69,6 +104,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::registerView(fn () => Inertia::render('auth/register', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'accountTypes' => AccountType::options(),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
