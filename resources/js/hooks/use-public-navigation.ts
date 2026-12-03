@@ -1,4 +1,5 @@
-import { dashboard, home, register } from '@/routes';
+import { dashboard, home } from '@/routes';
+import { create as demoCreate } from '@/routes/demo';
 import { index as contractsIndex } from '@/routes/contracts';
 import { index as companyOffers } from '@/routes/company/offers';
 import { dataUsage, privacy } from '@/routes/legal';
@@ -20,8 +21,9 @@ type PublicNavigation = {
 };
 
 /**
- * Single source of truth for the public chrome. A guest gets a single
- * Connexion button that opens the screen where the two spaces are offered.
+ * Single source of truth for the public chrome. Accounts are handed out by
+ * hand, so a guest is offered a demonstration rather than a sign up. Clients
+ * who already have credentials reach the login from the footer.
  */
 export function usePublicNavigation(): PublicNavigation {
     const user = useAuthUser();
@@ -42,15 +44,16 @@ export function usePublicNavigation(): PublicNavigation {
 
     const accountNav: PublicNavItem[] = isAuthenticated
         ? [{ label: 'Espace client', href: dashboard() }]
-        : [
-              { label: 'Connexion', href: choice() },
-              { label: 'Inscription', href: register() },
-          ];
+        : [{ label: 'Demander une démo', href: demoCreate() }];
 
     const legalNav: PublicNavItem[] = [
         { label: 'Politique de confidentialité', href: privacy() },
         { label: 'Utilisation des données', href: dataUsage() },
     ];
+
+    if (!isAuthenticated) {
+        legalNav.push({ label: 'Connexion client', href: choice() });
+    }
 
     return { mainNav, accountNav, legalNav, isAuthenticated };
 }

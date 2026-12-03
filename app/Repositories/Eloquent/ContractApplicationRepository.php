@@ -43,6 +43,19 @@ class ContractApplicationRepository implements ContractApplicationRepositoryInte
     }
 
     /**
+     * @return Collection<int, ContractApplication>
+     */
+    public function forCompany(User $company): Collection
+    {
+        return $this->model->newQuery()
+            ->with(['contract', 'user'])
+            ->whereHas('contract', fn ($query) => $query->where('company_id', $company->id))
+            ->orderByDesc('applied_at')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    /**
      * @return list<string>
      */
     public function appliedContractIds(User $worker): array

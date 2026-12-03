@@ -22,6 +22,14 @@ interface ContractApplicationRepositoryInterface
     public function forWorker(User $worker): Collection;
 
     /**
+     * Every application filed on the offers a company owns, newest first,
+     * with the worker and the contract loaded.
+     *
+     * @return Collection<int, ContractApplication>
+     */
+    public function forCompany(User $company): Collection;
+
+    /**
      * Identifiers of the contracts a worker already applied to.
      *
      * @return list<string>

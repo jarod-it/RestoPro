@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePublicNavigation } from '@/hooks/use-public-navigation';
 import { index as contractsIndex } from '@/routes/contracts';
-import { register } from '@/routes';
+import { create as demoCreate } from '@/routes/demo';
 
 const LAYERS = [
     { blur: 'backdrop-blur-[2px]', hold: '58%', fade: '86%' },
@@ -77,12 +77,12 @@ export default function Hero() {
                                 href={
                                     isAuthenticated
                                         ? contractsIndex()
-                                        : register()
+                                        : demoCreate()
                                 }
                             >
                                 {isAuthenticated
                                     ? 'Parcourir les contrats'
-                                    : 'Créer un compte'}
+                                    : 'Demander une démo'}
                                 <ArrowRight />
                             </Link>
                         </Button>

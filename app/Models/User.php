@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -23,6 +25,9 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property AccountType $account_type
+ * @property string|null $cv_path
+ * @property string|null $cv_original_name
+ * @property CarbonImmutable|null $cv_uploaded_at
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -48,10 +53,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'account_type' => AccountType::class,
+            'cv_uploaded_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function hasCv(): bool
+    {
+        return $this->cv_path !== null;
     }
 
     public function isWorker(): bool
@@ -62,6 +73,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isCompany(): bool
     {
         return $this->account_type === AccountType::Company;
+    }
+
+    /**
+     * @return HasOne<WorkerProfile, $this>
+     */
+    public function workerProfile(): HasOne
+    {
+        return $this->hasOne(WorkerProfile::class);
     }
 
     /**

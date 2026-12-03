@@ -1,7 +1,11 @@
 import { Link } from '@inertiajs/react';
 import {
+    Boxes,
     Briefcase,
     FileText,
+    FileUser,
+    Inbox,
+    UserRoundSearch,
     Info,
     LayoutGrid,
     Search,
@@ -25,9 +29,14 @@ import {
 } from '@/components/ui/sidebar';
 import { useAuthUser } from '@/hooks/use-auth';
 import { dashboard, home } from '@/routes';
+import { index as hiringRequests } from '@/routes/company/hiring-requests';
+import { index as talents } from '@/routes/company/talents';
+import { index as companyInventory } from '@/routes/company/inventory';
 import { index as companyOffers } from '@/routes/company/offers';
 import { index as contractsIndex } from '@/routes/contracts';
 import { dataUsage, privacy } from '@/routes/legal';
+import { edit as cvEdit } from '@/routes/cv';
+import { edit as workerProfile } from '@/routes/worker-profile';
 import type { NavItem } from '@/types';
 
 const SITE_NAV: NavItem[] = [
@@ -50,19 +59,48 @@ export function AppSidebar() {
     ];
 
     if (user?.account_type === 'worker') {
-        spaceNav.push({
-            title: 'Rechercher un contrat',
-            href: contractsIndex(),
-            icon: Search,
-        });
+        spaceNav.push(
+            {
+                title: 'Rechercher un contrat',
+                href: contractsIndex(),
+                icon: Search,
+            },
+            {
+                title: 'Mon profil',
+                href: workerProfile(),
+                icon: UserRoundSearch,
+            },
+            {
+                title: 'Mon CV',
+                href: cvEdit(),
+                icon: FileUser,
+            },
+        );
     }
 
     if (user?.account_type === 'company') {
-        spaceNav.push({
-            title: 'Mes offres',
-            href: companyOffers(),
-            icon: Briefcase,
-        });
+        spaceNav.push(
+            {
+                title: 'Mes offres',
+                href: companyOffers(),
+                icon: Briefcase,
+            },
+            {
+                title: 'Demandes d embauche',
+                href: hiringRequests(),
+                icon: Inbox,
+            },
+            {
+                title: 'Profils disponibles',
+                href: talents(),
+                icon: UserRoundSearch,
+            },
+            {
+                title: 'Inventaire',
+                href: companyInventory(),
+                icon: Boxes,
+            },
+        );
     }
 
     return (

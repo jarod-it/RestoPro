@@ -151,3 +151,13 @@
         @apply bg-background text-foreground;
     }
 }
+
+@keyframes splash-sweep {
+    0% {
+        transform: translateX(-120%);
+    }
+
+    100% {
+        transform: translateX(420%);
+    }
+}

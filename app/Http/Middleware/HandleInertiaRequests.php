@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +44,39 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'notifications' => $this->notifications($request),
+        ];
+    }
+
+    /**
+     * Recent notifications of the signed in account, for the bell in the
+     * sidebar. Guests get an empty centre rather than a null to guard.
+     *
+     * @return array{unread: int, items: list<array<string, mixed>>}
+     */
+    private function notifications(Request $request): array
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            return ['unread' => 0, 'items' => []];
+        }
+
+        $items = $user->notifications()
+            ->latest()
+            ->limit(12)
+            ->get()
+            ->map(fn (DatabaseNotification $notification): array => [
+                'id' => $notification->id,
+                'read' => $notification->read_at !== null,
+                'created_at' => $notification->created_at?->diffForHumans(),
+                'data' => $notification->data,
+            ])
+            ->all();
+
+        return [
+            'unread' => $user->unreadNotifications()->count(),
+            'items' => array_values($items),
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Contract;
 use App\Models\ContractApplication;
 use App\Models\User;
+use App\Notifications\ApplicationReceived;
 use App\Repositories\Contracts\ContractApplicationRepositoryInterface;
 
 /**
@@ -16,9 +17,24 @@ class ContractApplicationService
         private readonly ContractApplicationRepositoryInterface $applications,
     ) {}
 
+    /**
+     * Files the application and tells the restaurant that owns the offer. The
+     * worker CV travels with it: the company reads it from the application.
+     */
     public function apply(User $worker, Contract $contract): ContractApplication
     {
-        return $this->applications->create($worker, $contract);
+        $application = $this->applications->create($worker, $contract);
+
+        $company = $contract->company;
+
+        if ($company !== null) {
+            $application->setRelation('contract', $contract);
+            $application->setRelation('user', $worker);
+
+            $company->notify(new ApplicationReceived($application));
+        }
+
+        return $application;
     }
 
     /**

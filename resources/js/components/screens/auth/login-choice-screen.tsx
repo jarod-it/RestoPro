@@ -3,7 +3,7 @@ import { ArrowRight, Building2, HardHat } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
-import { register } from '@/routes';
+import { create as demoCreate } from '@/routes/demo';
 import { company, worker } from '@/routes/login';
 
 type Choice = {
@@ -100,7 +100,7 @@ export default function LoginChoiceScreen() {
 
             <p className="mt-12 text-center text-sm text-muted-foreground">
                 Pas encore de compte ?{' '}
-                <TextLink href={register()}>Créer un compte</TextLink>
+                <TextLink href={demoCreate()}>Demander une démo</TextLink>
             </p>
         </div>
     );
