@@ -20,6 +20,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import ConsoleHeader from '@/components/ui/content/console-header';
+import PageShell from '@/components/ui/content/page-shell';
 import { formatHourlyRate } from '@/lib/format';
 import { index } from '@/routes/company/talents';
 
@@ -76,18 +78,11 @@ export default function TalentSearchScreen({
         filters.weekends;
 
     return (
-        <div className="flex flex-1 flex-col gap-6 p-4">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Profils disponibles
-                </h1>
-                <p className="text-muted-foreground">
-                    {profiles.meta.total} profil
-                    {profiles.meta.total > 1 ? 's' : ''} publié
-                    {profiles.meta.total > 1 ? 's' : ''} par des travailleurs en
-                    recherche.
-                </p>
-            </div>
+        <PageShell>
+            <ConsoleHeader
+                title="Profils disponibles"
+                subtitle={`${profiles.meta.total} profil${profiles.meta.total > 1 ? 's' : ''} publié${profiles.meta.total > 1 ? 's' : ''} par des travailleurs en recherche.`}
+            />
 
             <Form
                 {...index.form()}
@@ -389,6 +384,6 @@ export default function TalentSearchScreen({
                     )}
                 </div>
             </Form>
-        </div>
+        </PageShell>
     );
 }

@@ -1,43 +1,63 @@
-import PageSection from '@/components/ui/content/page-section';
-
-const PILLARS = [
+const FACTS = [
     {
-        title: 'Construit avec des exploitants',
-        body: 'Les quatre modules viennent de besoins remontés en salle et en cuisine, pas d un cahier des charges écrit hors du terrain.',
+        value: '4',
+        title: 'modules indépendants',
+        label: 'Activez la caisse, le recrutement, le planning ou le montage de brigade, séparément ou ensemble.',
     },
     {
-        title: 'Une seule base pour la salle et les équipes',
-        body: 'La caisse, le planning et le recrutement partagent les mêmes données. Un extra recruté le lundi apparaît sur le planning du service suivant.',
+        value: '0',
+        title: 'migration imposée',
+        label: 'Gardez vos outils actuels. RestoPro se branche à côté plutôt que de tout remplacer d un coup.',
     },
     {
-        title: 'Adopté par briques',
-        body: 'Vous gardez votre caisse actuelle et vous ne prenez que le recrutement, ou l inverse. Rien n oblige à tout basculer d un coup.',
+        value: '1',
+        title: 'base commune',
+        label: 'La salle, la cuisine et les équipes partagent les mêmes données, sans double saisie.',
     },
 ];
 
 export default function About() {
     return (
-        <PageSection
+        <section
             id="a-propos"
-            eyebrow="À propos"
-            title="Pensé pour les maisons indépendantes, pas pour les groupes"
-            description="RestoPro s adresse aux restaurants qui gèrent leur salle, leur cuisine et leur personnel sans service RH dédié. L outil reprend ce que fait déjà le patron, en moins fastidieux."
+            className="scroll-mt-16 border-y border-border bg-brand-blue text-white"
         >
-            <div className="grid gap-10 md:grid-cols-3">
-                {PILLARS.map((pillar) => (
-                    <div
-                        key={pillar.title}
-                        className="border-t-2 border-brand-accent pt-5"
-                    >
-                        <h3 className="text-base font-semibold tracking-tight">
-                            {pillar.title}
-                        </h3>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            {pillar.body}
-                        </p>
-                    </div>
-                ))}
+            <div className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6">
+                <div className="max-w-2xl">
+                    <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-[2.6rem] sm:leading-[1.1]">
+                        RestoPro s adapte à votre environnement
+                    </h2>
+
+                    <p className="mt-6 text-base text-white/75">
+                        Chaque maison a déjà ses habitudes, ses outils et ses
+                        contraintes. Vous décidez ce que vous confiez à
+                        RestoPro, et à quel rythme. Rien ne vous oblige à
+                        basculer toute votre exploitation pour en tirer quelque
+                        chose dès le premier service.
+                    </p>
+                </div>
+
+                <dl className="mt-14 grid gap-4 sm:grid-cols-3">
+                    {FACTS.map((fact) => (
+                        <div
+                            key={fact.title}
+                            className="rounded-2xl border border-white/15 bg-white/8 p-7"
+                        >
+                            <dt className="flex items-baseline gap-2">
+                                <span className="text-5xl font-semibold tracking-tight tabular-nums">
+                                    {fact.value}
+                                </span>
+                                <span className="text-sm font-medium text-white/80">
+                                    {fact.title}
+                                </span>
+                            </dt>
+                            <dd className="mt-4 text-sm text-white/70">
+                                {fact.label}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
             </div>
-        </PageSection>
+        </section>
     );
 }

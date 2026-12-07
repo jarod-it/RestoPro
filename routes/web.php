@@ -16,23 +16,29 @@ Route::get('politique-de-confidentialite', [LegalController::class, 'privacy'])
 Route::get('utilisation-des-donnees', [LegalController::class, 'dataUsage'])
     ->name('legal.data-usage');
 
-Route::get('contrats', ContractSearchController::class)->name('contracts.index');
-
 Route::get('demander-une-demo', [DemoRequestController::class, 'create'])->name('demo.create');
 Route::post('demander-une-demo', [DemoRequestController::class, 'store'])->name('demo.store');
 
 Route::middleware('guest')->group(function () {
-    Route::inertia('connexion', 'auth/choice')->name('login.choice');
+    Route::post('login/enter', [ProfileLoginController::class, 'enter'])->name('login.enter');
 
-    Route::get('connexion/travailleur', [ProfileLoginController::class, 'worker'])
-        ->name('login.worker');
+    // Le portail d'un restaurant vit derriere sa cle: sans elle, aucun ecran
+    // de connexion n'est accessible.
+    Route::prefix('{accessKey}')
+        ->whereAlphaNumeric('accessKey')
+        ->group(function () {
+            Route::get('login/worker', [ProfileLoginController::class, 'worker'])
+                ->name('login.worker');
 
-    Route::get('connexion/entreprise', [ProfileLoginController::class, 'company'])
-        ->name('login.company');
+            Route::get('login/company', [ProfileLoginController::class, 'company'])
+                ->name('login.company');
+        });
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('contrats', ContractSearchController::class)->name('contracts.index');
 
     Route::get('contrats/{contract}/postuler', [ContractApplicationController::class, 'create'])
         ->name('contracts.apply.create');

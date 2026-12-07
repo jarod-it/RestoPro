@@ -15,6 +15,11 @@ interface WorkerProfileRepositoryInterface
     public function forWorker(User $worker): ?WorkerProfile;
 
     /**
+     * Number of profiles a restaurant can currently browse.
+     */
+    public function publishedCount(): int;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function save(User $worker, array $attributes, bool $published): WorkerProfile;

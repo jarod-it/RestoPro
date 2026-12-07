@@ -15,7 +15,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -62,6 +61,18 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
+            // Un compte entreprise n'entre que par son propre portail: la cle
+            // de l'URL doit etre la sienne.
+            if ($user->account_type === AccountType::Company) {
+                $key = $request->string('access_key')->toString();
+
+                if ($key === '' || ! hash_equals((string) $user->access_key, $key)) {
+                    throw ValidationException::withMessages([
+                        'email' => 'Ce compte ne correspond pas à ce portail.',
+                    ]);
+                }
+            }
+
             $expected = AccountType::tryFrom($request->string('account_type')->toString());
 
             if ($expected !== null && $user->account_type !== $expected) {
@@ -81,12 +92,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'accountType' => AccountType::Worker->value,
-            'accountTypeLabel' => AccountType::Worker->label(),
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(fn () => inertia('auth/portal'));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,

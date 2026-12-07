@@ -1,17 +1,18 @@
 import { Head } from '@inertiajs/react';
 import OffersIndexScreen from '@/components/screens/company/offers/offers-index-screen';
 import { index } from '@/routes/company/offers';
-import type { CompanyOffer } from '@/types';
+import type { CompanyOffer, ContractTypeOption } from '@/types';
 
-export default function CompanyOffersIndex({
-    offers,
-}: {
+type Props = {
     offers: CompanyOffer[];
-}) {
+    types: ContractTypeOption[];
+};
+
+export default function CompanyOffersIndex(props: Props) {
     return (
         <>
             <Head title="Mes offres" />
-            <OffersIndexScreen offers={offers} />
+            <OffersIndexScreen {...props} />
         </>
     );
 }

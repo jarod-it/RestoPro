@@ -3,6 +3,7 @@ import {
     Boxes,
     Briefcase,
     FileText,
+    CalendarDays,
     FileUser,
     Inbox,
     UserRoundSearch,
@@ -35,6 +36,7 @@ import { index as companyInventory } from '@/routes/company/inventory';
 import { index as companyOffers } from '@/routes/company/offers';
 import { index as contractsIndex } from '@/routes/contracts';
 import { dataUsage, privacy } from '@/routes/legal';
+import { index as calendarIndex } from '@/routes/calendar';
 import { edit as cvEdit } from '@/routes/cv';
 import { edit as workerProfile } from '@/routes/worker-profile';
 import type { NavItem } from '@/types';
@@ -64,6 +66,11 @@ export function AppSidebar() {
                 title: 'Rechercher un contrat',
                 href: contractsIndex(),
                 icon: Search,
+            },
+            {
+                title: 'Mon calendrier',
+                href: calendarIndex(),
+                icon: CalendarDays,
             },
             {
                 title: 'Mon profil',

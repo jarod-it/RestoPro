@@ -23,7 +23,7 @@ class CvController extends Controller
     {
         abort_unless($user->isWorker(), 403, 'Seul un compte travailleur possède un CV.');
 
-        return inertia('settings/cv', $this->cv->props($user));
+        return inertia('client/cv/edit', $this->cv->props($user));
     }
 
     public function update(Request $request, #[CurrentUser('web')] User $user): RedirectResponse

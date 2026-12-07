@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePublicNavigation } from '@/hooks/use-public-navigation';
 import { index as contractsIndex } from '@/routes/contracts';
@@ -43,11 +42,7 @@ export default function Hero() {
 
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
                 <div className="max-w-2xl py-24 sm:py-32 lg:py-40">
-                    <p className="text-sm font-medium tracking-wide text-primary uppercase">
-                        Plateforme pour la restauration
-                    </p>
-
-                    <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                    <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                         La salle, la cuisine et les équipes, pilotées au même
                         endroit
                     </h1>
@@ -60,19 +55,11 @@ export default function Hero() {
                     </p>
 
                     <div className="mt-10 flex flex-wrap gap-3">
-                        <Button size="lg" className="rounded-full" asChild>
-                            <a href="#services">
-                                Découvrir les services
-                                <ArrowRight />
-                            </a>
+                        <Button size="lg" asChild>
+                            <a href="#services">Découvrir les services</a>
                         </Button>
 
-                        <Button
-                            size="lg"
-                            variant="outline"
-                            className="rounded-full bg-background/60"
-                            asChild
-                        >
+                        <Button size="lg" variant="secondary" asChild>
                             <Link
                                 href={
                                     isAuthenticated
@@ -83,7 +70,6 @@ export default function Hero() {
                                 {isAuthenticated
                                     ? 'Parcourir les contrats'
                                     : 'Demander une démo'}
-                                <ArrowRight />
                             </Link>
                         </Button>
                     </div>

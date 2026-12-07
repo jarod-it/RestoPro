@@ -13,11 +13,12 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered()
+    public function test_the_portal_asks_for_an_access_key()
     {
         $response = $this->get(route('login'));
 
         $response->assertOk();
+        $response->assertInertia(fn (AssertableInertia $page) => $page->component('auth/portal'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen()
@@ -91,18 +92,10 @@ class AuthenticationTest extends TestCase
         $response->assertTooManyRequests();
     }
 
-    public function test_the_login_choice_screen_offers_both_spaces(): void
-    {
-        $response = $this->get(route('login.choice'));
-
-        $response->assertOk();
-        $response->assertInertia(fn (AssertableInertia $page) => $page->component('auth/choice'));
-    }
-
-    public function test_the_choice_screen_is_not_shown_to_a_signed_in_user(): void
+    public function test_the_portal_is_not_shown_to_a_signed_in_user(): void
     {
         $this->actingAs(User::factory()->create())
-            ->get(route('login.choice'))
+            ->get(route('login'))
             ->assertRedirect();
     }
 }

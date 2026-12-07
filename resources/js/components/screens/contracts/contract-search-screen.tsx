@@ -4,6 +4,8 @@ import ContractCard from '@/components/screens/contracts/contract-card';
 import ContractFiltersPanel from '@/components/screens/contracts/contract-filters-panel';
 import { useContractSearch } from '@/components/screens/contracts/use-contract-search';
 import { Button } from '@/components/ui/button';
+import ConsoleHeader from '@/components/ui/content/console-header';
+import PageShell from '@/components/ui/content/page-shell';
 import { Input } from '@/components/ui/input';
 import type {
     ContractOffersPage,
@@ -31,17 +33,13 @@ export default function ContractSearchScreen({
     const criteria = useContractSearch(filters);
 
     return (
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-            <h1 className="text-3xl font-semibold tracking-tight">
-                Contrats en restauration
-            </h1>
-            <p className="mt-2 text-muted-foreground">
-                {offers.meta.total} offre{offers.meta.total > 1 ? 's' : ''}{' '}
-                publiée{offers.meta.total > 1 ? 's' : ''} par les maisons
-                partenaires.
-            </p>
+        <PageShell>
+            <ConsoleHeader
+                title="Contrats en restauration"
+                subtitle={`${offers.meta.total} offre${offers.meta.total > 1 ? 's' : ''} publiée${offers.meta.total > 1 ? 's' : ''} par les maisons partenaires.`}
+            />
 
-            <div className="relative mt-8">
+            <div className="relative max-w-xl">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                     type="search"
@@ -53,7 +51,7 @@ export default function ContractSearchScreen({
                 />
             </div>
 
-            <div className="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
+            <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
                 <ContractFiltersPanel
                     criteria={criteria}
                     cities={cities}
@@ -137,6 +135,6 @@ export default function ContractSearchScreen({
                     )}
                 </div>
             </div>
-        </div>
+        </PageShell>
     );
 }

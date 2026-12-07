@@ -2,6 +2,7 @@ import { Form, Link } from '@inertiajs/react';
 import { ArrowLeft, Check } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import PageShell from '@/components/ui/content/page-shell';
 import {
     Card,
     CardContent,
@@ -36,7 +37,7 @@ export default function OfferForm({ offer, types }: Props) {
     const action = isEditing ? update.form(offer.id) : store.form();
 
     return (
-        <div className="mx-auto w-full max-w-3xl p-4">
+        <PageShell width="form">
             <Button variant="ghost" size="sm" asChild>
                 <Link href={index()}>
                     <ArrowLeft />
@@ -254,6 +255,6 @@ export default function OfferForm({ offer, types }: Props) {
                     </Card>
                 )}
             </Form>
-        </div>
+        </PageShell>
     );
 }

@@ -20,7 +20,7 @@ class ContractApplicationTest extends TestCase
 
         $response = $this->get(route('contracts.apply.create', $contract));
 
-        $response->assertRedirect(route('login.worker'));
+        $response->assertRedirect(route('login'));
         $this->assertSame(
             route('contracts.apply.create', $contract),
             session('url.intended'),

@@ -36,3 +36,40 @@ export type ApplicationSummary = {
         image_url: string;
     };
 };
+
+export type SectionSummary = {
+    key: string;
+    title: string;
+    headline: string;
+    caption: string;
+    tone: 'neutral' | 'accent' | 'warning' | 'danger';
+    figures: { label: string; value: string }[];
+};
+
+export type OfferSlide = {
+    id: string;
+    title: string;
+    city: string;
+    contract_type: string;
+    hourly_rate: number;
+    weekly_hours: number;
+    starts_on: string;
+    is_published: boolean;
+    applications_count: number;
+    image_url: string;
+};
+
+export type StockLine = {
+    id: string;
+    name: string;
+    quantity: number;
+    selling_price: string;
+    value: string;
+};
+
+export type Applicant = {
+    id: string;
+    name: string;
+    contract_title: string;
+    has_cv: boolean;
+};

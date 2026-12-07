@@ -1,69 +1,83 @@
-import { CalendarDays, ChefHat, CreditCard, UserSearch } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import PageSection from '@/components/ui/content/page-section';
+import { Link } from '@inertiajs/react';
+import { cn } from '@/lib/utils';
+import { create as demoCreate } from '@/routes/demo';
 
 type Service = {
-    icon: LucideIcon;
     title: string;
     description: string;
+    span?: boolean;
+    accent?: boolean;
 };
 
 const SERVICES: Service[] = [
     {
-        icon: CreditCard,
         title: 'Caisse et encaissement',
         description:
-            'Un point de vente pensé pour le coup de feu: prise de commande, envoi en cuisine, additions partagées et suivi des ventes en temps réel.',
+            'Prise de commande, envoi en cuisine, additions partagées et suivi des ventes pendant le coup de feu.',
+        span: true,
+        accent: true,
     },
     {
-        icon: UserSearch,
         title: 'Recrutement',
         description:
-            'Publiez vos postes et trouvez des profils disponibles autour de vous, du plongeur au chef de partie, sans passer par une agence.',
+            'Vos postes publiés, les profils disponibles autour de vous, sans passer par une agence.',
     },
     {
-        icon: CalendarDays,
         title: 'Planning des services',
         description:
-            'Construisez vos semaines, couvrez les coupures, gérez les absences et suivez les heures effectuées sans ressortir le tableur.',
+            'Les semaines construites, les coupures couvertes, les heures suivies sans tableur.',
     },
     {
-        icon: ChefHat,
         title: 'Montage de brigade',
         description:
-            'Vous ouvrez ou vous repartez de zéro: on définit les postes à pourvoir, les niveaux attendus et on vous accompagne jusqu au premier service.',
+            'Vous ouvrez ou vous repartez de zéro, on définit les postes et les niveaux attendus avec vous.',
     },
 ];
 
 export default function Services() {
     return (
-        <PageSection
-            id="services"
-            eyebrow="Services"
-            title="Quatre briques, adoptées au rythme qui vous arrange"
-            description="Chaque module fonctionne seul et se complète avec les autres. Vous commencez par ce qui vous manque aujourd hui."
-            tone="muted"
-        >
-            <div className="grid gap-5 sm:grid-cols-2">
-                {SERVICES.map((service) => (
-                    <article
-                        key={service.title}
-                        className="group rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
-                    >
-                        <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                            <service.icon className="size-5" />
-                        </span>
-
-                        <h3 className="mt-5 text-lg font-semibold tracking-tight">
-                            {service.title}
-                        </h3>
-
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            {service.description}
+        <section id="services" className="scroll-mt-16">
+            <div className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="flex flex-col justify-center lg:col-span-1">
+                        <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-[2.6rem] sm:leading-[1.1]">
+                            Quatre briques, prises une par une
+                        </h2>
+                        <p className="mt-5 text-base text-muted-foreground">
+                            Chacune fonctionne seule. Vous commencez par celle
+                            qui vous manque aujourd hui, le reste suit quand
+                            vous le décidez.
                         </p>
-                    </article>
-                ))}
+                        <Link
+                            href={demoCreate()}
+                            className="mt-6 inline-flex w-fit border-b-2 border-brand-accent pb-1 text-sm font-medium transition-colors hover:text-primary"
+                        >
+                            Parler de votre besoin
+                        </Link>
+                    </div>
+
+                    {SERVICES.map((service) => (
+                        <article
+                            key={service.title}
+                            className={cn(
+                                'relative flex flex-col overflow-hidden rounded-2xl border p-7 transition-colors',
+                                service.accent
+                                    ? 'border-brand-accent/40 bg-brand-accent/15'
+                                    : 'border-border bg-card hover:border-brand-accent/40',
+                                service.span && 'lg:col-span-2',
+                            )}
+                        >
+                            <h3 className="text-xl font-semibold tracking-tight">
+                                {service.title}
+                            </h3>
+
+                            <p className="mt-3 max-w-md text-sm text-muted-foreground">
+                                {service.description}
+                            </p>
+                        </article>
+                    ))}
+                </div>
             </div>
-        </PageSection>
+        </section>
     );
 }

@@ -11,6 +11,7 @@ class ClientAccountService
 {
     public function __construct(
         private readonly ContractApplicationService $applications,
+        private readonly DashboardSummaryService $summaries,
     ) {}
 
     /**
@@ -18,7 +19,12 @@ class ClientAccountService
      */
     public function overviewProps(User $user): array
     {
+        $summary = $user->isWorker()
+            ? $this->summaries->forWorker($user)
+            : $this->summaries->forCompany($user);
+
         return [
+            ...$summary,
             'account' => [
                 'id' => $user->id,
                 'name' => $user->name,

@@ -1,9 +1,7 @@
-import { dashboard, home } from '@/routes';
+import { dashboard, home, login } from '@/routes';
 import { create as demoCreate } from '@/routes/demo';
-import { index as contractsIndex } from '@/routes/contracts';
 import { index as companyOffers } from '@/routes/company/offers';
 import { dataUsage, privacy } from '@/routes/legal';
-import { choice } from '@/routes/login';
 import { useAuthUser } from '@/hooks/use-auth';
 import type { LandingSection, PublicNavItem } from '@/types';
 
@@ -34,10 +32,6 @@ export function usePublicNavigation(): PublicNavigation {
         href: `${home.url()}#${section.id}`,
     }));
 
-    if (user?.account_type === 'worker') {
-        mainNav.push({ label: 'Contrats', href: contractsIndex() });
-    }
-
     if (user?.account_type === 'company') {
         mainNav.push({ label: 'Mes offres', href: companyOffers() });
     }
@@ -52,7 +46,7 @@ export function usePublicNavigation(): PublicNavigation {
     ];
 
     if (!isAuthenticated) {
-        legalNav.push({ label: 'Connexion client', href: choice() });
+        legalNav.push({ label: 'Connexion client', href: login() });
     }
 
     return { mainNav, accountNav, legalNav, isAuthenticated };

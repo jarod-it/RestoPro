@@ -43,7 +43,7 @@ class OfferTest extends TestCase
     public function test_a_guest_is_sent_to_the_company_login(): void
     {
         $this->get(route('company.offers.index'))
-            ->assertRedirect(route('login.company'));
+            ->assertRedirect(route('login'));
     }
 
     public function test_a_company_only_sees_its_own_offers(): void

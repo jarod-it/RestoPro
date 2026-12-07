@@ -5,6 +5,7 @@ export type CompanyOffer = {
     description: string;
     hourly_rate: number;
     contract_type: string;
+    contract_type_value: string;
     weekly_hours: number;
     starts_on: string;
     ends_on: string | null;

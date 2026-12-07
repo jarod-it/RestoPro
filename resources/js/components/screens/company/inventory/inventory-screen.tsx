@@ -1,7 +1,12 @@
 import { Form, Link, router } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import InventorySummary from '@/components/screens/company/inventory/inventory-summary';
+import ConsoleHeader from '@/components/ui/content/console-header';
+import PageShell from '@/components/ui/content/page-shell';
+import StatStrip from '@/components/ui/content/stat-strip';
+import ProductDialog, {
+    type ProductTarget,
+} from '@/components/screens/company/inventory/product-dialog';
 import StockBadge from '@/components/screens/company/inventory/stock-badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatCents } from '@/lib/money';
-import { create, destroy, edit, index } from '@/routes/company/inventory';
+import { destroy, index } from '@/routes/company/inventory';
 import type { InventoryFilters, Product, ProductTotals } from '@/types';
 
 type Props = {
@@ -29,30 +34,47 @@ type Props = {
 
 export default function InventoryScreen({ products, totals, filters }: Props) {
     const [toDelete, setToDelete] = useState<Product | null>(null);
+    const [formTarget, setFormTarget] = useState<ProductTarget | null>(null);
     const hasFilters =
         filters.search !== null || filters.from !== null || filters.to !== null;
 
     return (
-        <div className="flex flex-1 flex-col gap-5 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Inventaire
-                    </h1>
-                    <p className="text-muted-foreground">
-                        Produits en stock, prix et valeur du parc.
-                    </p>
-                </div>
-
-                <Button asChild>
-                    <Link href={create()}>
+        <PageShell>
+            <ConsoleHeader
+                title="Inventaire"
+                subtitle="Produits en stock, prix et valeur du parc."
+                actions={
+                    <Button onClick={() => setFormTarget({ kind: 'create' })}>
                         <Plus />
                         Ajouter un produit
-                    </Link>
-                </Button>
-            </div>
+                    </Button>
+                }
+            />
 
-            <InventorySummary totals={totals} />
+            <StatStrip
+                stats={[
+                    {
+                        label: 'Références',
+                        value: totals.lines.toLocaleString('fr-CA'),
+                    },
+                    {
+                        label: 'Unités',
+                        value: totals.units.toLocaleString('fr-CA'),
+                        tone: totals.units === 0 ? 'warning' : 'accent',
+                    },
+                    {
+                        label: 'Valeur d achat',
+                        value: formatCents(totals.purchase_cents),
+                    },
+                    {
+                        label: 'Marge potentielle',
+                        value: formatCents(
+                            totals.selling_cents - totals.purchase_cents,
+                        ),
+                        tone: 'accent',
+                    },
+                ]}
+            />
 
             <Form
                 {...index.form()}
@@ -182,11 +204,14 @@ export default function InventoryScreen({ products, totals, filters }: Props) {
                                                 size="icon"
                                                 variant="secondary"
                                                 aria-label={`Modifier ${product.name}`}
-                                                asChild
+                                                onClick={() =>
+                                                    setFormTarget({
+                                                        kind: 'edit',
+                                                        product,
+                                                    })
+                                                }
                                             >
-                                                <Link href={edit(product.id)}>
-                                                    <Pencil />
-                                                </Link>
+                                                <Pencil />
                                             </Button>
                                             <Button
                                                 size="icon"
@@ -279,6 +304,11 @@ export default function InventoryScreen({ products, totals, filters }: Props) {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+
+            <ProductDialog
+                target={formTarget}
+                onClose={() => setFormTarget(null)}
+            />
+        </PageShell>
     );
 }

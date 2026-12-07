@@ -21,6 +21,11 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
         return $this->model->newQuery()->where('user_id', $worker->id)->first();
     }
 
+    public function publishedCount(): int
+    {
+        return $this->model->newQuery()->published()->count();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */

@@ -22,7 +22,7 @@ class CompanyOfferService
     ) {}
 
     /**
-     * @return array{offers: list<array<string, mixed>>}
+     * @return array{offers: list<array<string, mixed>>, types: list<array{value: string, label: string}>}
      */
     public function listProps(User $company): array
     {
@@ -32,6 +32,7 @@ class CompanyOfferService
                     ->map($this->toCard(...))
                     ->all(),
             ),
+            'types' => ContractType::options(),
         ];
     }
 
@@ -134,6 +135,7 @@ class CompanyOfferService
             'description' => $contract->description,
             'hourly_rate' => (float) $contract->hourly_rate,
             'contract_type' => $contract->contract_type->label(),
+            'contract_type_value' => $contract->contract_type->value,
             'weekly_hours' => $contract->weekly_hours,
             'starts_on' => $contract->starts_on->toDateString(),
             'ends_on' => $contract->ends_on?->toDateString(),

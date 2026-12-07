@@ -24,11 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(
-            fn (Request $request): string => match (true) {
-                $request->is('admin', 'admin/*') => route('admin.login'),
-                $request->is('entreprise', 'entreprise/*') => route('login.company'),
-                default => route('login.worker'),
-            },
+            fn (Request $request): string => $request->is('admin', 'admin/*')
+                ? route('admin.login')
+                : route('login'),
         );
 
         $middleware->web(append: [

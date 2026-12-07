@@ -25,6 +25,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property AccountType $account_type
+ * @property string|null $access_key
  * @property string|null $cv_path
  * @property string|null $cv_original_name
  * @property CarbonImmutable|null $cv_uploaded_at

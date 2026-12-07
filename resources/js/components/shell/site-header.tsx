@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import SiteLogo from '@/components/shell/site-logo';
 import SiteNav from '@/components/shell/site-nav';
+import ThemeToggle from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -28,6 +29,7 @@ export default function SiteHeader() {
                 />
 
                 <div className="hidden items-center gap-2 md:flex">
+                    <ThemeToggle />
                     {accountNav.map((item, position) => (
                         <Button
                             key={item.label}
@@ -59,6 +61,7 @@ export default function SiteHeader() {
                             <SheetTitle>Menu</SheetTitle>
                         </SheetHeader>
                         <div className="flex flex-col gap-6 px-4">
+                            <ThemeToggle className="self-start" />
                             <SiteNav
                                 items={mainNav}
                                 className="flex flex-col gap-1"

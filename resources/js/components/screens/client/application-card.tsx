@@ -25,68 +25,74 @@ export default function ApplicationCard({
             ? `À partir du ${formatDate(contract.starts_on)}`
             : `${formatDate(contract.starts_on)} au ${formatDate(contract.ends_on)}`;
 
+    const rows = [
+        { icon: MapPin, value: `${contract.city}, ${contract.contract_type}` },
+        { icon: CalendarRange, value: period },
+        { icon: Clock, value: `${contract.weekly_hours} h par semaine` },
+    ];
+
     return (
-        <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-card text-center">
+        <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
             <img
                 src={contract.image_url}
                 alt=""
                 aria-hidden
                 loading="lazy"
-                className="aspect-16/10 w-full bg-muted object-cover"
+                className="aspect-16/9 w-full bg-muted object-cover"
             />
 
-            <div className="flex flex-1 flex-col items-center p-6">
-                <Badge
-                    variant={
-                        application.status === 'accepted'
-                            ? 'default'
-                            : application.status === 'rejected'
-                              ? 'destructive'
-                              : 'secondary'
-                    }
-                >
-                    {application.status_label}
-                </Badge>
-
-                <h3 className="mt-4 text-lg font-semibold tracking-tight">
-                    {contract.title}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                    {contract.restaurant_name}
-                </p>
-
-                <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">
-                    {contract.description}
-                </p>
-
-                <dl className="mt-5 flex flex-col items-center gap-1.5 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                        <MapPin className="size-4 shrink-0" />
-                        <dd>
-                            {contract.city}, {contract.contract_type}
-                        </dd>
+            <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <h3 className="truncate text-base font-semibold tracking-tight">
+                            {contract.title}
+                        </h3>
+                        <p className="truncate text-sm text-muted-foreground">
+                            {contract.restaurant_name}
+                        </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <CalendarRange className="size-4 shrink-0" />
-                        <dd>{period}</dd>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Clock className="size-4 shrink-0" />
-                        <dd>{contract.weekly_hours} h par semaine</dd>
-                    </div>
+
+                    <Badge
+                        variant={
+                            application.status === 'accepted'
+                                ? 'default'
+                                : application.status === 'rejected'
+                                  ? 'destructive'
+                                  : 'secondary'
+                        }
+                        className="shrink-0"
+                    >
+                        {application.status === 'pending_review'
+                            ? 'En attente'
+                            : application.status_label}
+                    </Badge>
+                </div>
+
+                <dl className="mt-4 flex flex-col gap-1.5 text-sm text-muted-foreground">
+                    {rows.map((row) => (
+                        <div
+                            key={row.value}
+                            className="flex items-center gap-2"
+                        >
+                            <row.icon className="size-4 shrink-0" />
+                            <dd className="truncate">{row.value}</dd>
+                        </div>
+                    ))}
                 </dl>
 
-                <p className="mt-5 w-full border-t border-border pt-4 text-lg font-semibold">
-                    {formatHourlyRate(contract.hourly_rate)}
-                    <span className="text-sm font-normal text-muted-foreground">
-                        {' '}
-                        par heure
-                    </span>
-                </p>
+                <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
+                    <p className="text-lg font-semibold tabular-nums">
+                        {formatHourlyRate(contract.hourly_rate)}
+                        <span className="text-sm font-normal text-muted-foreground">
+                            {' '}
+                            par heure
+                        </span>
+                    </p>
 
-                <p className="mt-2 text-xs text-muted-foreground">
-                    Candidature envoyée le {formatDate(application.applied_at)}
-                </p>
+                    <p className="text-xs text-muted-foreground">
+                        Envoyée le {formatDate(application.applied_at)}
+                    </p>
+                </div>
             </div>
         </article>
     );

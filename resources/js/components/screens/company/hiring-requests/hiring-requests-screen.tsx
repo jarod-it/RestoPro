@@ -1,6 +1,8 @@
 import { Download, FileX2, Inbox, Mail } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import ConsoleHeader from '@/components/ui/content/console-header';
+import PageShell from '@/components/ui/content/page-shell';
 import { formatHourlyRate } from '@/lib/format';
 import { cv } from '@/routes/company/hiring-requests';
 
@@ -39,17 +41,15 @@ export default function HiringRequestsScreen({
     total: number;
 }) {
     return (
-        <div className="flex flex-1 flex-col gap-6 p-4">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Demandes d embauche
-                </h1>
-                <p className="text-muted-foreground">
-                    {total === 0
+        <PageShell>
+            <ConsoleHeader
+                title="Demandes d embauche"
+                subtitle={
+                    total === 0
                         ? 'Aucune demande reçue pour le moment.'
-                        : `${total} demande${total > 1 ? 's' : ''} reçue${total > 1 ? 's' : ''}, regroupées par offre.`}
-                </p>
-            </div>
+                        : `${total} demande${total > 1 ? 's' : ''} reçue${total > 1 ? 's' : ''}, regroupées par offre.`
+                }
+            />
 
             {groups.length === 0 ? (
                 <div className="flex flex-col items-center rounded-xl border border-dashed border-border py-20 text-center">
@@ -166,6 +166,6 @@ export default function HiringRequestsScreen({
                 Les CV sont stockés hors du web public. Seules les offres dont
                 vous êtes propriétaire vous donnent accès au CV du candidat.
             </p>
-        </div>
+        </PageShell>
     );
 }

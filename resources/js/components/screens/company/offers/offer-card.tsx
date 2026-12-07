@@ -1,11 +1,9 @@
-import { Link } from '@inertiajs/react';
 import { Pencil, Trash2, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatHourlyRate } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { edit } from '@/routes/company/offers';
 import type { CompanyOffer } from '@/types';
 
 type Props = {
@@ -13,6 +11,7 @@ type Props = {
     isSelected: boolean;
     onToggle: (id: string) => void;
     onDelete: (offer: CompanyOffer) => void;
+    onEdit: (offer: CompanyOffer) => void;
 };
 
 export default function OfferCard({
@@ -20,6 +19,7 @@ export default function OfferCard({
     isSelected,
     onToggle,
     onDelete,
+    onEdit,
 }: Props) {
     return (
         <article
@@ -56,15 +56,13 @@ export default function OfferCard({
                     variant="secondary"
                     aria-label={`Modifier l offre ${offer.title}`}
                     title="Modifier"
-                    asChild
                     className="absolute top-2 left-2 shadow-sm"
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onEdit(offer);
+                    }}
                 >
-                    <Link
-                        href={edit(offer.id)}
-                        onClick={(event) => event.stopPropagation()}
-                    >
-                        <Pencil />
-                    </Link>
+                    <Pencil />
                 </Button>
 
                 <Button

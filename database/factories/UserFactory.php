@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\AccountType;
 use App\Models\User;
+use App\Support\AccessKey;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -29,6 +30,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'account_type' => AccountType::Worker,
+            'access_key' => null,
             'cv_path' => null,
             'cv_original_name' => null,
             'cv_uploaded_at' => null,
@@ -48,6 +50,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'account_type' => AccountType::Worker,
+            'access_key' => null,
             'cv_path' => null,
             'cv_original_name' => null,
             'cv_uploaded_at' => null,
@@ -61,6 +64,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'account_type' => AccountType::Company,
+            'access_key' => AccessKey::generate(),
         ]);
     }
 

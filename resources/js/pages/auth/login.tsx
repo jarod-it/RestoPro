@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import { Building2, HardHat } from 'lucide-react';
+import AuthSplitScreen from '@/components/screens/auth/auth-split-screen';
 import InputError from '@/components/input-error';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
@@ -10,14 +11,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { create as demoCreate } from '@/routes/demo';
-import { company, worker } from '@/routes/login';
 import { store } from '@/routes/login';
+import { company, worker } from '@/routes/login';
 import { request } from '@/routes/password';
 import type { AccountTypeValue } from '@/types';
 
 type Props = {
     accountType: AccountTypeValue;
     accountTypeLabel: string;
+    accessKey: string;
+    restaurantName: string;
     status?: string;
     canResetPassword: boolean;
 };
@@ -25,6 +28,8 @@ type Props = {
 export default function Login({
     accountType,
     accountTypeLabel,
+    accessKey,
+    restaurantName,
     status,
     canResetPassword,
 }: Props) {
@@ -35,33 +40,63 @@ export default function Login({
         <>
             <Head title={`Connexion ${accountTypeLabel.toLowerCase()}`} />
 
-            <div className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-accent px-4 py-3">
-                <Icon className="size-5 shrink-0 text-accent-foreground" />
-                <p className="text-sm text-accent-foreground">
-                    Vous vous connectez à l espace{' '}
-                    <strong className="font-semibold">
-                        {accountTypeLabel.toLowerCase()}
-                    </strong>
-                    .
-                </p>
-            </div>
-
-            {!isCompany && <PasskeyVerify />}
-
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
+            <AuthSplitScreen
+                title={`Espace ${accountTypeLabel.toLowerCase()}`}
+                description={`Portail de ${restaurantName}. Entrez vos identifiants pour continuer.`}
+                footer={
+                    <div className="flex flex-col gap-1">
+                        <p>
+                            {isCompany
+                                ? 'Vous cherchez un contrat ?'
+                                : 'Vous recrutez pour ce restaurant ?'}{' '}
+                            <TextLink
+                                href={
+                                    isCompany
+                                        ? worker(accessKey)
+                                        : company(accessKey)
+                                }
+                            >
+                                {isCompany
+                                    ? 'Connexion travailleur'
+                                    : 'Connexion entreprise'}
+                            </TextLink>
+                        </p>
+                        <p>
+                            Pas encore de compte ?{' '}
+                            <TextLink href={demoCreate()}>
+                                Demander une démo
+                            </TextLink>
+                        </p>
+                    </div>
+                }
             >
-                {({ processing, errors }) => (
-                    <>
-                        <input
-                            type="hidden"
-                            name="account_type"
-                            value={accountType}
-                        />
+                <div className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-accent px-4 py-3">
+                    <Icon className="size-5 shrink-0 text-accent-foreground" />
+                    <p className="text-sm text-accent-foreground">
+                        {restaurantName}
+                    </p>
+                </div>
 
-                        <div className="grid gap-6">
+                {!isCompany && <PasskeyVerify />}
+
+                <Form
+                    {...store.form()}
+                    resetOnSuccess={['password']}
+                    className="flex flex-col gap-5"
+                >
+                    {({ processing, errors }) => (
+                        <>
+                            <input
+                                type="hidden"
+                                name="account_type"
+                                value={accountType}
+                            />
+                            <input
+                                type="hidden"
+                                name="access_key"
+                                value={accessKey}
+                            />
+
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Adresse e-mail</Label>
                                 <Input
@@ -90,7 +125,7 @@ export default function Login({
                                             href={request()}
                                             className="ml-auto text-sm"
                                         >
-                                            Mot de passe oublié ?
+                                            Oublié ?
                                         </TextLink>
                                     )}
                                 </div>
@@ -113,49 +148,23 @@ export default function Login({
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
+                                className="w-full"
                                 disabled={processing}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
                                 Se connecter
                             </Button>
-                        </div>
+                        </>
+                    )}
+                </Form>
 
-                        <div className="flex flex-col gap-2 text-center text-sm text-muted-foreground">
-                            <p>
-                                Pas encore de compte ?{' '}
-                                <TextLink href={demoCreate()}>
-                                    Demander une démo
-                                </TextLink>
-                            </p>
-                            <p>
-                                {isCompany
-                                    ? 'Vous cherchez un contrat ?'
-                                    : 'Vous recrutez pour un restaurant ?'}{' '}
-                                <TextLink
-                                    href={isCompany ? worker() : company()}
-                                >
-                                    {isCompany
-                                        ? 'Connexion travailleur'
-                                        : 'Connexion entreprise'}
-                                </TextLink>
-                            </p>
-                        </div>
-                    </>
+                {status && (
+                    <p className="mt-4 text-center text-sm font-medium text-primary">
+                        {status}
+                    </p>
                 )}
-            </Form>
-
-            {status && (
-                <div className="mt-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            </AuthSplitScreen>
         </>
     );
 }
-
-Login.layout = {
-    title: 'Connexion',
-    description: 'Entrez vos identifiants pour accéder à votre espace',
-};

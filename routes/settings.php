@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Client\CalendarController;
 use App\Http\Controllers\Client\WorkerProfileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Settings\CvController;
@@ -12,6 +13,8 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', '/settings/profile');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+
+    Route::get('mon-calendrier', CalendarController::class)->name('calendar.index');
 
     Route::get('mon-profil', [WorkerProfileController::class, 'edit'])->name('worker-profile.edit');
     Route::put('mon-profil', [WorkerProfileController::class, 'update'])->name('worker-profile.update');

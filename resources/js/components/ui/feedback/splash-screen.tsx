@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { playWelcomeChime } from '@/lib/chime';
 import { cn } from '@/lib/utils';
 
 export type SplashVariant = 'site' | 'worker' | 'company';
@@ -11,7 +12,7 @@ type Props = {
     label?: string;
 };
 
-const DURATION_MS = 1500;
+const DURATION_MS = 1800;
 const FADE_MS = 400;
 
 const VARIANTS: Record<
@@ -62,6 +63,8 @@ export default function SplashScreen({ variant, once, label }: Props) {
             window.sessionStorage.setItem(once, 'seen');
         }
 
+        playWelcomeChime(variant);
+
         const fade = window.setTimeout(() => setLeaving(true), DURATION_MS);
         const hide = window.setTimeout(
             () => setVisible(false),
@@ -72,7 +75,7 @@ export default function SplashScreen({ variant, once, label }: Props) {
             window.clearTimeout(fade);
             window.clearTimeout(hide);
         };
-    }, [visible, once]);
+    }, [visible, once, variant]);
 
     if (!visible) {
         return null;
